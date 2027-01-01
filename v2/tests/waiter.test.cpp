@@ -50,10 +50,11 @@ int main()
     auto second_wait = notified_again.get_future();
     std::jthread const other([&waiting, &notified_again]() {
       auto& waiter = hal::current_waiter();
+      // Setup: Latch notification for this waiter
       waiter.notify();
       waiting.set_value(&waiter);
 
-      // Exercise
+      // Exercise: Wake up immediately, already notified
       waiter.wait();
       notified_again.set_value(waiter.wait_for(1ms));
     });
