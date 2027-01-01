@@ -2,11 +2,11 @@
 
 > [!IMPORTANT]
 > There is not yet a published package on JFrog and you will need to build the
-> package manually using `conan create . --version=latest`. This will be fixed
+> package manually using `conan create v1 --version=latest`. This will be fixed
 > soon.
 > No cross compiler profiles have been created yet, to use develop using this
 > you currently need develop with the same architecture and operating system as
-> your build target. A Dockerfile has been provided for arm64 linux
+> your build target. A [Dockerfile](v1/Dockerfile) has been provided for arm64 linux
 > development. (Raspberry Pis and alike)
 
 [![✅ Checks](https://github.com/libhal/libhal-linux/actions/workflows/ci.yml/badge.svg)](https://github.com/libhal/libhal-linux/actions/workflows/ci.yml)
@@ -20,7 +20,7 @@ User space library for embedded linux
 
 To learn about available kernel APIs, documentation will be be made available soon.
 
-To see some example code on how various APIs are used, see the programs inside the `demos` folder.
+To see some example code on how various APIs are used, see the programs inside the `v1/demos` folder.
 
 ## 🧰 Setup
 
@@ -41,7 +41,7 @@ Coming soon, see important notice.
 To build demos, start at the root of the repo and execute the following command:
 
 ```bash
-conan build demos
+conan build v1/demos
 ```
 
 ## 💾 Flashing/Programming
