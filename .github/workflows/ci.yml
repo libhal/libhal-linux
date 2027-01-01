@@ -26,6 +26,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pre-commit:
+    name: 🧹 Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: pre-commit/action@v3.0.1
+
   # Path filtering is done here rather than with `on.<event>.paths` because a
   # workflow skipped by a path filter never reports its checks, leaving
   # required status checks stuck in "pending".
@@ -37,6 +47,7 @@ jobs:
       pull-requests: read
     outputs:
       v1: ${{ steps.filter.outputs.v1 }}
+      v2: ${{ steps.filter.outputs.v2 }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -46,6 +57,9 @@ jobs:
             # Changes to the documentation don't start the builds.
             v1:
               - "v1/**/!(*.md)"
+              - ".github/workflows/ci.yml"
+            v2:
+              - "v2/**/!(*.md)"
               - ".github/workflows/ci.yml"
 
   test_v1:
@@ -66,6 +80,34 @@ jobs:
       - name: 🛠️ Build the demos
         run: conan build v1/demos -pr:a hal/tc/llvm
 
+  # Builds the package, and runs its unit tests and test_package
+  test_v2:
+    name: 🐧 v2 on ${{ matrix.name }}
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.v2 == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x86_64
+            runner: ubuntu-24.04
+          - name: Linux ARM64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4.1.1
+      # 2.33.0 is the first release that knows clang 23
+      - run: pipx install "conan>=2.33.0"
+      - run: conan config install https://github.com/libhal/conan-config2.git
+      - run: conan hal setup
+      - name: 📦 Build and test the package
+        run: >-
+          conan create v2 --version=latest -pr:a hal/tc/llvm-23
+          -s:h build_type=MinSizeRel --build=missing --build="libhal-linux/*"
+
   # Single required status check for branch protection. Passes when every
   # needed job either succeeded or was skipped because its directory was
   # untouched.
@@ -73,8 +115,10 @@ jobs:
     name: ✅ CI Status
     if: always()
     needs:
+      - pre-commit
       - changes
       - test_v1
+      - test_v2
     runs-on: ubuntu-latest
     steps:
       # This lists the results that pass, not the ones that fail. When no
@@ -89,4 +133,5 @@ jobs:
           echo "$NEEDS" | jq --exit-status '
             all(.[]; .result == "success" or .result == "skipped")
             and (.changes.outputs.v1 != "true" or .test_v1.result == "success")
+            and (.changes.outputs.v2 != "true" or .test_v2.result == "success")
           '
