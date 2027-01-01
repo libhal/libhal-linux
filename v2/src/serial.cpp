@@ -125,8 +125,7 @@ serial::serial(std::string_view p_path,
   //   signal. It also keeps read() and write() from waiting, which poll() does
   //   instead, with a time limit.
   // - O_CLOEXEC: don't share the port with programs that this one starts.
-  : m_port(
-      open_device(p_path, O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC, this))
+  : m_port(p_path, O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC, this)
   , m_receiver(m_port.descriptor(), p_receive_buffer)
 {
   if (p_receive_buffer.empty()) {
