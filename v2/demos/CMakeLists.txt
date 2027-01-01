@@ -24,6 +24,7 @@ find_package(libhal-linux REQUIRED)
 libhal_project_init()
 
 set(DEMOS
+    pins
     serial
 )
 

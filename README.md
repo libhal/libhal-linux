@@ -81,6 +81,7 @@ Then run one with the device it uses:
 
 | Demo     | What it does                                         |
 | -------- | ---------------------------------------------------- |
+| `pins`   | Turns one pin on and off and reads another           |
 | `serial` | Sends a line every second and prints what comes back |
 
 ## Contributing
