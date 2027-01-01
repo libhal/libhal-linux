@@ -80,7 +80,8 @@ jobs:
       - name: 🛠️ Build the demos
         run: conan build v1/demos -pr:a hal/tc/llvm
 
-  # Builds the package, and runs its unit tests and test_package
+  # Builds the package, runs its unit tests and test_package, and builds the
+  # demos
   test_v2:
     name: 🐧 v2 on ${{ matrix.name }}
     needs: changes
@@ -107,6 +108,10 @@ jobs:
         run: >-
           conan create v2 --version=latest -pr:a hal/tc/llvm-23
           -s:h build_type=MinSizeRel --build=missing --build="libhal-linux/*"
+      - name: 🛠️ Build the demos
+        run: >-
+          conan build v2/demos -pr:a hal/tc/llvm-23
+          -s:h build_type=MinSizeRel --build=missing
 
   # Single required status check for branch protection. Passes when every
   # needed job either succeeded or was skipped because its directory was

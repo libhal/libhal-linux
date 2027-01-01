@@ -2,9 +2,14 @@
     "version": "0.2",
     "language": "en",
     "words": [
+        "CMSPAR",
         "cppm",
+        "dialout",
         "Estell",
         "Khalil",
-        "libhal"
+        "libhal",
+        "TCGETS",
+        "TCSETS",
+        "TCSETSW"
     ]
 }
