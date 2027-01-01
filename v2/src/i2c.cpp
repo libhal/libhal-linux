@@ -26,26 +26,15 @@ module hal.gnu_linux;
 import std;
 
 import hal;
+import hal.util;
 import scatter_span;
 
 import :file;
 import :i2c;
 
 namespace hal::gnu_linux::inline v2 {
-namespace {
-template<typename T>
-hal::usize total_size(mem::scatter_span<T> p_data)
-{
-  hal::usize size = 0;
-  for (auto const part : p_data.spans()) {
-    size += part.size();
-  }
-  return size;
-}
-}  // namespace
-
 i2c::i2c(std::string_view p_path, hal::i2c_settings const& p_settings)
-  : m_bus(open_device(p_path, O_RDWR | O_CLOEXEC, this))
+  : m_bus(p_path, O_RDWR | O_CLOEXEC, this)
   , m_settings(p_settings)
 {
   if (m_settings.clock_rate <= 0 * mp_units::si::hertz) {
@@ -65,8 +54,8 @@ void i2c::driver_transaction(hal::byte p_address,
                              mem::scatter_span<hal::byte const> p_data_out,
                              mem::scatter_span<hal::byte> p_data_in)
 {
-  auto const out_size = total_size(p_data_out);
-  auto const in_size = total_size(p_data_in);
+  auto const out_size = p_data_out.length();
+  auto const in_size = p_data_in.length();
   constexpr hal::usize longest_message = 8'192;
   if ((out_size > longest_message) or (in_size > longest_message)) {
     throw hal::message_size(longest_message, this);
@@ -76,10 +65,7 @@ void i2c::driver_transaction(hal::byte p_address,
   std::span const buffer(m_buffer);
   auto const out = buffer.first(out_size);
   auto const in = buffer.subspan(out_size);
-  auto copied = out.begin();
-  for (auto const part : p_data_out.spans()) {
-    copied = std::ranges::copy(part, copied).out;
-  }
+  std::ranges::copy(p_data_out, out.begin());
 
   // One message for each direction. Linux sends a start condition and the
   // address before each, and a stop condition after the last.
@@ -103,18 +89,14 @@ void i2c::driver_transaction(hal::byte p_address,
     return;
   }
 
-  // See "Timeout" in hal::i2c: 9 cycles for each byte, addresses included, one
-  // for each start and one for the stop
-  hal::i64 const bytes = static_cast<hal::i64>(out_size + in_size) + count;
-  hal::i64 const cycles = (9 * bytes) + count + 1;
-  hal::i64 const clock_rate =
-    m_settings.clock_rate.numerical_value_in(mp_units::si::hertz);
-  constexpr hal::i64 nanoseconds_per_second = 1'000'000'000;
-  std::chrono::nanoseconds const length((cycles * nanoseconds_per_second) /
-                                        clock_rate);
-  // The limit on the slack only keeps the sum from overflowing
-  hal::time_duration const longest_slack = std::chrono::hours(1);
-  allow_time((2 * length) + std::min(m_settings.slack, longest_slack));
+  // See "Timeout" in hal::i2c
+  auto const clocks = hal::i2c_transaction_clocks(out_size, in_size);
+  auto const length = hal::duration_from_cycles(m_settings.clock_rate, clocks);
+  // The longest slack only keeps the sum from overflowing
+  constexpr hal::time_duration longest_slack = std::chrono::hours(1);
+  auto const slack = std::min(m_settings.slack, longest_slack);
+  auto const time_limit = (2 * length) + slack;
+  allow_time(time_limit);
 
   i2c_rdwr_ioctl_data transaction{ .msgs = messages.data(), .nmsgs = count };
   if (::ioctl(m_bus.descriptor(), I2C_RDWR, &transaction) < 0) {
@@ -136,11 +118,7 @@ void i2c::driver_transaction(hal::byte p_address,
     }
   }
 
-  auto remaining = in;
-  for (auto const part : p_data_in.spans()) {
-    std::ranges::copy(remaining.first(part.size()), part.begin());
-    remaining = remaining.subspan(part.size());
-  }
+  std::ranges::copy(in, p_data_in.begin());
 }
 
 void i2c::allow_time(hal::time_duration p_duration)

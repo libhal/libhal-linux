@@ -16,6 +16,7 @@ import std;
 
 import hal;
 import hal.gnu_linux;
+import hal.util;
 
 /// Prints the address of every device on an I2C bus. It reads one byte from
 /// each address, which a few devices take as a command.
@@ -32,12 +33,8 @@ int main(int p_argument_count, char const** p_arguments)
   constexpr hal::byte first = 0x08;
   constexpr hal::byte last = 0x77;
   for (hal::byte address = first; address <= last; address++) {
-    std::array<hal::byte, 1> data{};
-    try {
-      bus.transaction(address, {}, { data });
+    if (hal::probe(bus, address)) {
       std::println("0x{:02X}", address);
-    } catch (hal::no_such_device const&) {
-      continue;
     }
   }
 }
