@@ -12,6 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <cerrno>
+#include <cstdio>
+#include <cstring>
+
+#include <fcntl.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+
 #include <libhal-linux/errors.hpp>
 #include <libhal-linux/input_pin.hpp>
 
@@ -22,8 +30,8 @@ input_pin::input_pin(const std::string& p_chip_name, const std::uint16_t p_pin)
   if (m_chip_fd < 0) {
     throw invalid_character_device(p_chip_name, errno, this);
   }
-  memset(&m_line_request, 0, sizeof(gpio_line_request));
-  memset(&m_values, 0, sizeof(gpio_values));
+  memset(&m_line_request, 0, sizeof(m_line_request));
+  memset(&m_values, 0, sizeof(m_values));
   m_line_request.offsets[0] = p_pin;
   m_line_request.num_lines = 1;
   m_line_request.config.flags =

@@ -1,1 +1,92 @@
-# To be added
+# Copyright 2026 Khalil Estell and the libhal contributors
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: ✅ CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Path filtering is done here rather than with `on.<event>.paths` because a
+  # workflow skipped by a path filter never reports its checks, leaving
+  # required status checks stuck in "pending".
+  changes:
+    name: 🔍 Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      v1: ${{ steps.filter.outputs.v1 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            # Changes to the documentation don't start the builds.
+            v1:
+              - "v1/**/!(*.md)"
+              - ".github/workflows/ci.yml"
+
+  test_v1:
+    name: 🐧 v1 on Linux
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.v1 == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4.1.1
+      - run: pipx install "conan>=2.22.0"
+      - run: conan config install https://github.com/libhal/conan-config2.git
+      - run: conan hal setup
+      - name: 📦 Build and test the package
+        run: conan create v1 -pr:a hal/tc/llvm --version=latest
+      - name: 🛠️ Build the demos
+        run: conan build v1/demos -pr:a hal/tc/llvm
+
+  # Single required status check for branch protection. Passes when every
+  # needed job either succeeded or was skipped because its directory was
+  # untouched.
+  ci_status:
+    name: ✅ CI Status
+    if: always()
+    needs:
+      - changes
+      - test_v1
+    runs-on: ubuntu-latest
+    steps:
+      # This lists the results that pass, not the ones that fail. When no
+      # runner is free for a job, GitHub gives up on it, and its result here
+      # isn't "failure" or "cancelled". So a job whose directory changed must
+      # have succeeded.
+      - name: Check job results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS"
+          echo "$NEEDS" | jq --exit-status '
+            all(.[]; .result == "success" or .result == "skipped")
+            and (.changes.outputs.v1 != "true" or .test_v1.result == "success")
+          '
