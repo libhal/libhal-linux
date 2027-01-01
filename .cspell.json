@@ -2,9 +2,12 @@
     "version": "0.2",
     "language": "en",
     "words": [
+        "centi",
+        "centiseconds",
         "CMSPAR",
         "cppm",
         "dialout",
+        "dtparam",
         "Estell",
         "gpiochip",
         "gpiod",

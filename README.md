@@ -12,8 +12,8 @@ Drivers for running libhal applications on Linux, such as on a Raspberry Pi.
 | `v1/`     | never released   | libhal 4 |
 | `v2/`     | `2.0.0-alpha.N`  | libhal 5 |
 
-Each directory is built and tested on its own. `v2/` is being ported from `v1/`
-one driver at a time. The instructions below are for `v1/`, except for
+Each directory is built and tested on its own. `v2/` has every driver
+that `v1/` has. The instructions below are for `v1/`, except for
 [the v2 demos](#-running-the-v2-demos).
 
 > [!IMPORTANT]
@@ -79,10 +79,11 @@ Then run one with the device it uses:
 ./v2/demos/build/clang-23/Release/serial /dev/ttyUSB0
 ```
 
-| Demo     | What it does                                         |
-| -------- | ---------------------------------------------------- |
-| `pins`   | Turns one pin on and off and reads another           |
-| `serial` | Sends a line every second and prints what comes back |
+| Demo       | What it does                                         |
+| ---------- | ---------------------------------------------------- |
+| `i2c_scan` | Prints the address of every device on a bus          |
+| `pins`     | Turns one pin on and off and reads another           |
+| `serial`   | Sends a line every second and prints what comes back |
 
 ## Contributing
 
