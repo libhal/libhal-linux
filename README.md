@@ -1,5 +1,20 @@
 # libhal-linux
 
+[![✅ Checks](https://github.com/libhal/libhal-linux/actions/workflows/ci.yml/badge.svg)](https://github.com/libhal/libhal-linux/actions/workflows/ci.yml)
+[![GitHub stars](https://img.shields.io/github/stars/libhal/libhal-linux.svg)](https://github.com/libhal/libhal-linux/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/libhal/libhal-linux.svg)](https://github.com/libhal/libhal-linux/network)
+[![GitHub issues](https://img.shields.io/github/issues/libhal/libhal-linux.svg)](https://github.com/libhal/libhal-linux/issues)
+
+Drivers for running libhal applications on Linux, such as on a Raspberry Pi.
+
+| Directory | Package version  | Requires |
+| --------- | ---------------- | -------- |
+| `v1/`     | never released   | libhal 4 |
+| `v2/`     | `2.0.0-alpha.N`  | libhal 5 |
+
+Each directory is built and tested on its own. `v2/` is being ported from `v1/`
+one driver at a time. The instructions below are for `v1/`.
+
 > [!IMPORTANT]
 > There is not yet a published package on JFrog and you will need to build the
 > package manually using `conan create v1 --version=latest`. This will be fixed
@@ -8,13 +23,6 @@
 > you currently need develop with the same architecture and operating system as
 > your build target. A [Dockerfile](v1/Dockerfile) has been provided for arm64 linux
 > development. (Raspberry Pis and alike)
-
-[![✅ Checks](https://github.com/libhal/libhal-linux/actions/workflows/ci.yml/badge.svg)](https://github.com/libhal/libhal-linux/actions/workflows/ci.yml)
-[![GitHub stars](https://img.shields.io/github/stars/libhal/libhal-linux.svg)](https://github.com/libhal/libhal-linux/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/libhal/libhal-linux.svg)](https://github.com/libhal/libhal-linux/network)
-[![GitHub issues](https://img.shields.io/github/issues/libhal/libhal-linux.svg)](https://github.com/libhal/libhal-linux/issues)
-
-User space library for embedded linux
 
 ## 📚 Software APIs & Usage
 
