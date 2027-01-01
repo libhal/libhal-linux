@@ -28,11 +28,13 @@ libhal_add_library(linux
     MODULES
         modules/file.cppm
         modules/hal.gnu_linux.cppm
+        modules/pin.cppm
         modules/serial.cppm
         modules/steady_clock.cppm
         modules/waiter.cppm
     SOURCES
         src/file.cpp
+        src/pin.cpp
         src/serial.cpp
         src/steady_clock.cpp
         src/waiter.cpp
@@ -48,6 +50,7 @@ libhal_apply_compile_options(linux)
 libhal_install_library(linux NAMESPACE libhal PACKAGE_NAME libhal-linux)
 libhal_add_tests(linux
     TEST_NAMES
+        pin
         serial
         steady_clock
         waiter

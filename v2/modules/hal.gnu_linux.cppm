@@ -23,6 +23,7 @@
 export module hal.gnu_linux;
 
 export import :file;
+export import :pin;
 export import :serial;
 export import :steady_clock;
 export import :waiter;
