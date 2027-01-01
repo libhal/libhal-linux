@@ -62,6 +62,12 @@ namespace hal::gnu_linux::inline v2 {
  * that long to throw `hal::timed_out`. This driver raises Linux's limit for a
  * transaction that may take longer, and never lowers it.
  *
+ * # Stack use
+ *
+ * Each transaction uses a little over 8 KB of its thread's stack. That only
+ * matters for threads with a small one. For example, a new thread on Alpine
+ * Linux gets 128 KB.
+ *
  * # Errors
  *
  * Many of Linux's I2C drivers, such as the Raspberry Pi's, don't say which byte
@@ -106,8 +112,5 @@ private:
   /// Linux's own limit, which a program can set but not read. This is what
   /// Linux uses for most buses.
   hal::time_duration m_time_limit = std::chrono::seconds(1);
-  /// Linux needs the data for each direction in one piece. This is kept between
-  /// transactions, so that it only allocates when one is the longest so far.
-  std::vector<hal::byte> m_buffer;
 };
 }  // namespace hal::gnu_linux::inline v2

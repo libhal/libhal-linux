@@ -61,28 +61,28 @@ void i2c::driver_transaction(hal::byte p_address,
     throw hal::message_size(longest_message, this);
   }
 
-  m_buffer.resize(out_size + in_size);
-  std::span const buffer(m_buffer);
-  auto const out = buffer.first(out_size);
-  auto const in = buffer.subspan(out_size);
-  std::ranges::copy(p_data_out, out.begin());
+  // Linux needs the data for each direction in one piece. Both can use the same
+  // buffer, because Linux copies the data to send before the transaction
+  // starts, and only writes the data it received after the transaction ends.
+  std::array<hal::byte, longest_message> buffer{};
+  std::ranges::copy(p_data_out, buffer.begin());
 
   // One message for each direction. Linux sends a start condition and the
   // address before each, and a stop condition after the last.
   std::array<i2c_msg, 2> messages{};
   hal::u32 count = 0;
-  if (not out.empty()) {
+  if (out_size != 0) {
     messages[count] = { .addr = p_address,
                         .flags = 0,
-                        .len = static_cast<hal::u16>(out.size()),
-                        .buf = out.data() };
+                        .len = static_cast<hal::u16>(out_size),
+                        .buf = buffer.data() };
     count++;
   }
-  if (not in.empty()) {
+  if (in_size != 0) {
     messages[count] = { .addr = p_address,
                         .flags = I2C_M_RD,
-                        .len = static_cast<hal::u16>(in.size()),
-                        .buf = in.data() };
+                        .len = static_cast<hal::u16>(in_size),
+                        .buf = buffer.data() };
     count++;
   }
   if (count == 0) {
@@ -118,7 +118,7 @@ void i2c::driver_transaction(hal::byte p_address,
     }
   }
 
-  std::ranges::copy(in, p_data_in.begin());
+  std::ranges::copy(std::span(buffer).first(in_size), p_data_in.begin());
 }
 
 void i2c::allow_time(hal::time_duration p_duration)
