@@ -9,6 +9,7 @@
 #include <array>
 
 #include <libhal-linux/i2c.hpp>
+#include <libhal/error.hpp>
 #include <libhal/i2c.hpp>
 
 namespace {
@@ -78,7 +79,7 @@ void i2c::driver_transaction(
     std::array<i2c_msg, 2> msgs{};
     // First, the message thats to be written
     msgs[0].addr = real_address;
-    msgs[0].buf = reinterpret_cast<__u8*>(p_data_out.data());
+    msgs[0].buf = const_cast<__u8*>(p_data_out.data());
     msgs[0].flags = 0;
     msgs[0].len = p_data_out.size();
 
