@@ -34,8 +34,9 @@ namespace hal::gnu_linux::inline v2 {
  * hal::gnu_linux::i2c bus("/dev/i2c-1");
  *
  * // Read register 0x75 of the device at address 0x68
- * auto const identity = hal::write_then_read<1>(
- *   bus, 0x68, std::to_array<hal::byte>({ 0x75 }));
+ * std::array<hal::byte, 1> const register_address{ 0x75 };
+ * auto const identity =
+ *   hal::write_then_read<1>(bus, 0x68, { register_address });
  * ```
  *
  * `i2cdetect -l`, from the `i2c-tools` package, lists the buses. Most
