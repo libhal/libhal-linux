@@ -160,9 +160,10 @@ private:
   void driver_level(bool p_high) override;
 
   gpio_line m_line;
-  /// The level it was last set to. Configuring a pin sets its level too, and
-  /// reading the pin doesn't give this one if the pin is open drain and another
-  /// device holds it low.
+  /// The level it was last set to, which `driver_configure()` needs because
+  /// Linux sets the level along with the configuration. Nothing else uses this:
+  /// `level()` reads the pin itself, so it sees another device hold an open
+  /// drain pin low.
   bool m_high;
 };
 }  // namespace hal::gnu_linux::inline v2

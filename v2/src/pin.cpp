@@ -51,7 +51,7 @@ int request_line(std::string_view p_chip,
                  hal::u32 p_pin,
                  void const* p_instance)
 {
-  open_file const chip(open_device(p_chip, O_RDWR | O_CLOEXEC, p_instance));
+  open_file const chip(p_chip, O_RDWR | O_CLOEXEC, p_instance);
 
   // Without flags for a direction, Linux leaves the pin as it is
   gpio_v2_line_request request{};
