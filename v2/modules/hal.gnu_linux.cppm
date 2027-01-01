@@ -21,3 +21,6 @@
  */
 
 export module hal.gnu_linux;
+
+export import :steady_clock;
+export import :waiter;
