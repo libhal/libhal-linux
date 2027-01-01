@@ -27,6 +27,11 @@ libhal_project_init()
 libhal_add_library(linux
     MODULES
         modules/hal.gnu_linux.cppm
+        modules/steady_clock.cppm
+        modules/waiter.cppm
+    SOURCES
+        src/steady_clock.cpp
+        src/waiter.cpp
 )
 
 target_link_libraries(linux
@@ -39,7 +44,8 @@ libhal_apply_compile_options(linux)
 libhal_install_library(linux NAMESPACE libhal PACKAGE_NAME libhal-linux)
 libhal_add_tests(linux
     TEST_NAMES
-        main
+        steady_clock
+        waiter
     LINK_LIBRARIES
         libhal::libhal
         libhal::util
