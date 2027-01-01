@@ -17,6 +17,21 @@ import std;
 import hal;
 import hal.gnu_linux;
 
+namespace {
+/// Read a pin's number from an argument. Returns nothing if the argument isn't
+/// a number, or doesn't fit.
+std::optional<hal::u32> parse_pin(std::string_view p_argument)
+{
+  hal::u32 pin = 0;
+  auto const* const end = p_argument.data() + p_argument.size();
+  auto const result = std::from_chars(p_argument.data(), end, pin);
+  if ((std::to_underlying(result.ec) != 0) or (result.ptr != end)) {
+    return std::nullopt;
+  }
+  return pin;
+}
+}  // namespace
+
 /// Turns an output pin on and off every half second, and prints the level of
 /// an input pin. With a wire between them, the levels match.
 int main(int p_argument_count, char const** p_arguments)
@@ -29,12 +44,17 @@ int main(int p_argument_count, char const** p_arguments)
     return 1;
   }
 
+  auto const output_number = parse_pin(p_arguments[2]);
+  auto const input_number = parse_pin(p_arguments[3]);
+  if (not output_number or not input_number) {
+    std::println("The pins must be numbers, such as 17");
+    return 1;
+  }
+
   hal::gnu_linux::install_waiter_provider();
 
-  hal::gnu_linux::output_pin output(
-    p_arguments[1], static_cast<hal::u32>(std::stoul(p_arguments[2])));
-  hal::gnu_linux::input_pin input(
-    p_arguments[1], static_cast<hal::u32>(std::stoul(p_arguments[3])));
+  hal::gnu_linux::output_pin output(p_arguments[1], *output_number);
+  hal::gnu_linux::input_pin input(p_arguments[1], *input_number);
 
   bool level = false;
   while (true) {
