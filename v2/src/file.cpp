@@ -28,32 +28,19 @@ import hal;
 import :file;
 
 namespace hal::gnu_linux::inline v2 {
-open_file::open_file(int p_descriptor)
-  : m_descriptor(p_descriptor)
-{
-}
-
-open_file::~open_file()
-{
-  ::close(m_descriptor);
-}
-
-int open_file::descriptor() const
-{
-  return m_descriptor;
-}
-
-int open_device(std::string_view p_path, int p_flags, void const* p_instance)
+open_file::open_file(std::string_view p_path,
+                     int p_flags,
+                     void const* p_instance)
 {
   // open() needs a null character after the path, which a string_view may not
   // have, so this makes a copy that has one.
   //
   // The copy is an exception to libhal's rule on memory. Normally, memory is
   // only allocated during startup and never freed, but this is freed when the
-  // function returns. That's fine on a computer, which has plenty of memory.
+  // constructor returns. That's fine on a computer, which has plenty of memory.
   std::string const path(p_path);
-  auto const descriptor = ::open(path.c_str(), p_flags);
-  if (descriptor < 0) {
+  m_descriptor = ::open(path.c_str(), p_flags);
+  if (m_descriptor < 0) {
     switch (errno) {
       case ENOENT:
       case ENXIO:
@@ -69,6 +56,20 @@ int open_device(std::string_view p_path, int p_flags, void const* p_instance)
         throw hal::io_error(p_instance);
     }
   }
-  return descriptor;
+}
+
+open_file::open_file(int p_descriptor)
+  : m_descriptor(p_descriptor)
+{
+}
+
+open_file::~open_file()
+{
+  ::close(m_descriptor);
+}
+
+int open_file::descriptor() const
+{
+  return m_descriptor;
 }
 }  // namespace hal::gnu_linux::inline v2
