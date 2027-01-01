@@ -13,7 +13,8 @@ Drivers for running libhal applications on Linux, such as on a Raspberry Pi.
 | `v2/`     | `2.0.0-alpha.N`  | libhal 5 |
 
 Each directory is built and tested on its own. `v2/` is being ported from `v1/`
-one driver at a time. The instructions below are for `v1/`.
+one driver at a time. The instructions below are for `v1/`, except for
+[the v2 demos](#-running-the-v2-demos).
 
 > [!IMPORTANT]
 > There is not yet a published package on JFrog and you will need to build the
@@ -62,6 +63,25 @@ Run the following command:
 ```bash
 scp path/to/your.bin username@hardware_device:new_path/to/app
 ```
+
+## 🧪 Running the v2 demos
+
+On the computer that runs them, create the package, then build the demos:
+
+```bash
+conan create v2 -pr:a hal/tc/llvm-23 --version=latest --build=missing
+conan build v2/demos -pr:a hal/tc/llvm-23 --build=missing
+```
+
+Then run one with the device it uses:
+
+```bash
+./v2/demos/build/clang-23/Release/serial /dev/ttyUSB0
+```
+
+| Demo     | What it does                                         |
+| -------- | ---------------------------------------------------- |
+| `serial` | Sends a line every second and prints what comes back |
 
 ## Contributing
 
